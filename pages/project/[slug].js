@@ -89,7 +89,7 @@ export default function ProjectDetail({ project }) {
             color: #C8FF5C;
             text-decoration: none;
             text-transform: uppercase;
-            font-weight: 700;
+            font-weight: 600;
             border-radius: 8px;
             transition: all 0.2s ease;
           }
@@ -163,16 +163,18 @@ export default function ProjectDetail({ project }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="project-title"
+            className="type-title"
+            style={{ marginBottom: 0 }}
           >
-            {project.title.toUpperCase()}
+            {project.title}
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="project-subtitle"
+            className="type-lead"
+            style={{ margin: '18px auto 32px' }}
           >
             {project.subtitle}
           </motion.p>
@@ -185,18 +187,13 @@ export default function ProjectDetail({ project }) {
           transition={{ duration: 0.7, delay: 0.3 }}
           className="hero-image-frame"
         >
-          <div className="window-bar">
-            <span className="dot red" />
-            <span className="dot yellow" />
-            <span className="dot green" />
-            <span className="window-title">{project.slug} — preview</span>
-          </div>
           <div className="image-wrapper">
             <Image
               src={project.image}
               alt={`${project.title} Preview`}
-              width={1400}
-              height={850}
+              width={1600}
+              height={1029}
+              style={{ width: '100%', height: 'auto', borderRadius: 16, marginBottom: 40 }}
               priority
               className="hero-image"
             />
@@ -335,7 +332,7 @@ export default function ProjectDetail({ project }) {
           background: var(--page-bg);
           color: var(--text-main);
           min-height: 100vh;
-          font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          font-family: var(--font-body);
           transition: background-color 500ms ease, color 500ms ease;
           position: relative;
           padding-bottom: 80px;
@@ -415,7 +412,7 @@ export default function ProjectDetail({ project }) {
 
         .nav-cta-link {
           font-size: 13px;
-          font-weight: 700;
+          font-weight: 600;
           padding: 8px 16px;
           border-radius: 999px;
           text-decoration: none;
@@ -468,7 +465,7 @@ export default function ProjectDetail({ project }) {
           align-items: center;
           gap: 8px;
           font-size: 12px;
-          font-weight: 800;
+          font-weight: 600;
           letter-spacing: 0.16em;
           text-transform: uppercase;
           color: var(--brand);
@@ -486,23 +483,7 @@ export default function ProjectDetail({ project }) {
           background: var(--brand);
         }
 
-        .project-title {
-          font-size: clamp(36px, 5.5vw, 68px);
-          font-weight: 900;
-          letter-spacing: -0.02em;
-          text-transform: uppercase;
-          line-height: 1.1;
-          margin: 0 0 16px;
-          color: var(--text-main);
-        }
 
-        .project-subtitle {
-          font-size: clamp(16px, 1.6vw, 20px);
-          font-weight: 500;
-          line-height: 1.5;
-          color: var(--text-muted);
-          margin: 0 0 28px;
-        }
 
         .hero-actions {
           display: flex;
@@ -520,7 +501,7 @@ export default function ProjectDetail({ project }) {
           padding: 0 24px;
           border-radius: 12px;
           font-size: 14px;
-          font-weight: 800;
+          font-weight: 600;
           text-decoration: none;
           transition: all 250ms ease;
         }
@@ -555,33 +536,6 @@ export default function ProjectDetail({ project }) {
           border: 1px solid var(--card-border);
           box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
           margin-bottom: 40px;
-        }
-
-        .window-bar {
-          height: 38px;
-          padding: 0 16px;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          background: rgba(0, 0, 0, 0.25);
-          border-bottom: 1px solid var(--card-border);
-        }
-
-        .dot {
-          width: 10px;
-          height: 10px;
-          border-radius: 50%;
-        }
-
-        .dot.red { background: #ff5f56; }
-        .dot.yellow { background: #ffbd2e; }
-        .dot.green { background: #27c93f; }
-
-        .window-title {
-          font-size: 11px;
-          font-family: monospace;
-          color: var(--text-soft);
-          margin-left: 12px;
         }
 
         .image-wrapper {
@@ -625,7 +579,7 @@ export default function ProjectDetail({ project }) {
 
         .meta-label {
           font-size: 11px;
-          font-weight: 800;
+          font-weight: 600;
           letter-spacing: 0.12em;
           text-transform: uppercase;
           color: var(--text-soft);
@@ -633,7 +587,7 @@ export default function ProjectDetail({ project }) {
 
         .meta-value {
           font-size: 16px;
-          font-weight: 800;
+          font-weight: 400;
           color: var(--text-main);
         }
 
@@ -645,7 +599,7 @@ export default function ProjectDetail({ project }) {
 
         .tech-badge {
           font-size: 11px;
-          font-weight: 700;
+          font-weight: 600;
           padding: 4px 10px;
           border-radius: 6px;
           background: color-mix(in srgb, var(--brand) 12%, transparent);
@@ -678,7 +632,7 @@ export default function ProjectDetail({ project }) {
 
         .section-heading {
           font-size: 22px;
-          font-weight: 900;
+          font-weight: 600;
           letter-spacing: -0.02em;
           margin: 0 0 24px;
           color: var(--text-main);
@@ -729,14 +683,14 @@ export default function ProjectDetail({ project }) {
           align-items: center;
           justify-content: center;
           font-size: 12px;
-          font-weight: 900;
+          font-weight: 600;
           flex-shrink: 0;
           margin-top: 2px;
         }
 
         .feature-title {
           font-size: 15px;
-          font-weight: 800;
+          font-weight: 600;
           color: var(--text-main);
           margin: 0 0 4px;
         }
@@ -777,7 +731,7 @@ export default function ProjectDetail({ project }) {
         .impact-text {
           font-size: 14px;
           line-height: 1.6;
-          font-weight: 600;
+          font-weight: 400;
           color: var(--text-muted);
         }
 
@@ -793,7 +747,7 @@ export default function ProjectDetail({ project }) {
 
         .cta-banner h2 {
           font-size: 26px;
-          font-weight: 900;
+          font-weight: 600;
           margin: 0 0 8px;
           color: var(--text-main);
         }
@@ -817,7 +771,7 @@ export default function ProjectDetail({ project }) {
           padding: 0 28px;
           border-radius: 12px;
           font-size: 14px;
-          font-weight: 800;
+          font-weight: 600;
           display: inline-flex;
           align-items: center;
           justify-content: center;
