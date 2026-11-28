@@ -27,6 +27,8 @@ export default function CinematicThemeSwitcher({ theme = 'dark', onThemeChange }
         onCheckedChange={(checked) => {
           const newTheme = checked ? 'dark' : 'light';
           localStorage.setItem('theme', newTheme);
+          // Lets site-wide extras (such as the cursor trail) follow the theme
+          window.dispatchEvent(new CustomEvent('theme-change', { detail: newTheme }));
           if (onThemeChange) {
             onThemeChange(newTheme);
           }

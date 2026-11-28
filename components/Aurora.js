@@ -181,11 +181,20 @@ export default function Aurora(props) {
       });
       renderer.render({ scene: mesh });
     };
-    animateId = requestAnimationFrame(update);
 
     resize();
 
+    // Only draw while on screen
+    const observer = new IntersectionObserver(entries => {
+      cancelAnimationFrame(animateId);
+      if (entries[entries.length - 1].isIntersecting) {
+        animateId = requestAnimationFrame(update);
+      }
+    });
+    observer.observe(ctn);
+
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(animateId);
       window.removeEventListener('resize', resize);
       if (ctn && gl.canvas.parentNode === ctn) {

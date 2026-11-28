@@ -1,4 +1,8 @@
-@import url('https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=satoshi@400,500,700,900&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap');
+/* Signature in the full-screen menu */
+@import url('https://fonts.googleapis.com/css2?family=Mr+Dafoe&display=swap');
+/* Used only for the name in the top section */
+@import url('https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap');
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -28,8 +32,10 @@
     -webkit-tap-highlight-color: transparent;
   }
   :root {
-    --font-heading: 'Clash Display', 'Satoshi', sans-serif;
-    --font-body: 'Satoshi', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-body: 'General Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-heading: var(--font-body);
+    --font-display: 'Clash Display', var(--font-body);
+    --font-system: system-ui, -apple-system, 'Segoe UI', sans-serif;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -107,10 +113,6 @@
   h6,
   .font-heading {
     font-family: var(--font-heading);
-  }
-  .theme {
-    --font-heading: var(--font-sans);
-    --font-sans: var(--font-sans);
   }
   * {
     @apply border-border outline-ring/50;
@@ -244,4 +246,379 @@ html.modal-open::-webkit-scrollbar {
 /* Ensure smooth transitions for scroll-triggered animations */
 [id] {
   scroll-margin-top: 80px;
+}
+
+/*
+ * Type system: one font, three levels.
+ *   Heading     700  page and section titles
+ *   Subheading  600  item titles, small labels, buttons
+ *   Info        400  descriptions, lists, dates, other text
+ */
+h1,
+h2 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.type-header {
+  margin-bottom: clamp(32px, 5vw, 64px);
+}
+
+.type-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 6vw, 76px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+.type-lead {
+  max-width: 42rem;
+  margin: 18px 0 0;
+  font-size: clamp(17px, 1.5vw, 21px);
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.type-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* One screen for the front page; on phones, the part visible between the browser bars */
+.hero-frame {
+  height: 100vh;
+}
+
+@media (max-width: 767px) {
+  .hero-frame {
+    height: 100svh;
+  }
+}
+
+/* Scroll entrance used by components/ScrollIn.jsx */
+@keyframes scroll-in {
+  0% {
+    opacity: 0;
+    transform: translateY(110px) scale(0.94);
+  }
+  10% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Progress runs from the top edge entering the screen to 42% of the way up it */
+  @supports (animation-timeline: view()) {
+    .scroll-in {
+      view-timeline-name: --scroll-in;
+    }
+
+    .scroll-in > div {
+      animation-name: scroll-in;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --scroll-in;
+      animation-range: cover 0% cover 42vh;
+    }
+  }
+
+  /* Fallback: a timed version of the same movement */
+  .scroll-in > div {
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .scroll-in.is-waiting > div {
+    opacity: 0;
+    transform: translateY(110px) scale(0.94);
+  }
+}
+
+/* Stat panels used by components/StatsRail.jsx */
+.stats-rail {
+  /* Breathing room under the work experience timeline */
+  margin-top: clamp(80px, 13vh, 140px);
+  --travel: 0px;
+  --line: rgba(255, 255, 255, 0.14);
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.6);
+  --accent: #c8ff5c;
+  --on-accent: #142200;
+  --number: #c8ff5c;
+}
+
+.stats-rail.is-light {
+  --line: rgba(30, 62, 8, 0.16);
+  --text: #14260a;
+  --muted: #55664a;
+  --number: #4a7511;
+}
+
+.stats-view {
+  padding: 48px max(24px, calc((100% - 72rem) / 2));
+}
+
+.stats-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(16px, 1.4vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--text);
+}
+
+.stats-panel:first-child {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.stats-panel h4 {
+  margin: 0;
+  font-size: clamp(15px, 1.1vw, 17px);
+}
+
+.stats-value {
+  margin: 0;
+  color: var(--number);
+  font-size: clamp(56px, 5.5vw, 80px);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.stats-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stats-panel:first-child .stats-value {
+  color: var(--on-accent);
+}
+
+.stats-panel:first-child .stats-note {
+  color: rgba(20, 34, 0, 0.75);
+}
+
+.stats-rail.is-light .stats-panel:not(:first-child) {
+  background: #ffffff;
+}
+
+.stats-rail.is-light .stats-panel:nth-child(4) {
+  --number: #c8ff5c;
+  --muted: rgba(238, 246, 225, 0.75);
+  border-color: #1f3a0a;
+  background: #1f3a0a;
+  color: #eff6e1;
+}
+
+@media (max-width: 767px) {
+  .stats-rail {
+    margin-top: 12px;
+  }
+
+  .stats-view {
+    padding: 12px 24px 40px;
+  }
+
+  .stats-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stats-panel {
+    gap: 8px;
+    padding: 14px;
+  }
+
+  .stats-panel h4 {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .stats-value {
+    font-size: 44px;
+  }
+
+  .stats-note {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}
+
+@keyframes stats-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes stats-hide {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes stats-move {
+  to {
+    transform: translate3d(calc(-1 * var(--travel)), 0, 0);
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /*
+     * The panels get a screen to themselves: it pins once the content above has
+     * scrolled away, and the next section follows only after the row has finished.
+     * One pixel of scrolling moves the row one pixel.
+     */
+    .stats-rail {
+      --panel-height: clamp(190px, 28vh, 230px);
+      view-timeline-name: --stats-rail;
+      height: calc(100vh + var(--travel));
+      margin-top: 0;
+    }
+
+    /* overflow: clip, because hidden would capture the scroll timeline */
+    .stats-view {
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100vh;
+      /* Fade in as the screen takes over, and out as it leaves */
+      animation-name: stats-show, stats-hide;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both, forwards;
+      animation-timeline: --stats-rail, --stats-rail;
+      animation-range:
+        entry 55% entry 100%,
+        exit 0% exit 45%;
+      padding-top: 0;
+      padding-bottom: 0;
+      padding-left: 0;
+      padding-right: 0;
+      overflow: clip;
+    }
+
+    .stats-track {
+      display: flex;
+      align-self: flex-start;
+      width: max-content;
+      padding: 0 max(24px, calc((100vw - 72rem) / 2));
+      animation-name: stats-move;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --stats-rail;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .stats-panel {
+      flex: 0 0 clamp(210px, 19vw, 270px);
+      height: var(--panel-height);
+    }
+
+    .stats-value {
+      font-size: clamp(60px, 5.6vw, 82px);
+    }
+
+  }
+}
+
+/* Double green slash in front of a section title */
+.title-slash {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.title-slash::before {
+  content: '';
+  flex-shrink: 0;
+  width: 0.5em;
+  height: 0.82em;
+  margin-left: 0.12em;
+  /* One solid stripe and one fainter one, leaned over into slashes */
+  background: linear-gradient(90deg, #c8ff5c 0 42%, transparent 42% 66%, rgba(200, 255, 92, 0.45) 66% 100%);
+  transform: skewX(-20deg);
+  transform-origin: bottom;
+  filter: drop-shadow(0 0 18px rgba(200, 255, 92, 0.4));
+}
+
+/* Darker greens on the light theme, where the heading text is dark */
+.title-slash:not(.text-white)::before {
+  background: linear-gradient(90deg, #6f9828 0 42%, transparent 42% 66%, rgba(111, 152, 40, 0.4) 66% 100%);
+  filter: none;
+}
+
+@keyframes slash-draw {
+  from {
+    transform: skewX(-20deg) scaleY(0);
+  }
+  to {
+    transform: skewX(-20deg) scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Follows the surrounding ScrollIn block, drawing just after the heading appears */
+    .scroll-in .title-slash::before {
+      animation-name: slash-draw;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --scroll-in;
+      animation-range: cover 16vh cover 50vh;
+    }
+  }
+}
+
+/* Green light under the pointer, set up by components/HeadingGlow.jsx */
+.heading-glow {
+  background-image: radial-gradient(
+    circle 1.5em at var(--glow-x) var(--glow-y),
+    var(--glow-colour) 0,
+    var(--glow-colour) 35%,
+    var(--glow-base) 100%
+  ) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent;
 }

@@ -1,37 +1,64 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
+import { useCallback, useEffect, useState } from 'react'
 import { PROJECTS } from '@/lib/projectsData'
+import ScrollIn from '@/components/ScrollIn'
+import ProjectModal from '@/components/ProjectModal'
+import ProjectShowcase from '@/components/ProjectShowcase'
+
+// Creative Lens ('03') is not featured on the front page
+const FEATURED = PROJECTS.filter(p => p.id !== '03')
 
 export default function ProjectsSection({ theme = 'dark' }) {
   const isDark = theme === 'dark'
+  const [openProject, setOpenProject] = useState(null)
+  const closeProject = useCallback(() => setOpenProject(null), [])
+
+  const [onPhone, setOnPhone] = useState(false)
+  const [unsupported, setUnsupported] = useState(false)
+  const showCards = useCallback(() => setUnsupported(true), [])
+  useEffect(() => {
+    // Visitors who prefer less motion keep the swipeable cards
+    const query = window.matchMedia('(max-width: 767px) and (prefers-reduced-motion: no-preference)')
+    const update = () => setOnPhone(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
 
   return (
     <section
       id="projects"
       className={`projects-stack-section scroll-mt-20 ${isDark ? 'is-dark' : 'is-light'}`}
     >
-      <div className="projects-entry-shadow" aria-hidden="true" />
+      <ScrollIn>
+        <div className="projects-stack-header">
+          <h2 className="type-title">Selected Projects</h2>
+          <p className="type-lead projects-stack-subtitle">
+            Explore my portfolio of data science, machine learning, and full-stack development projects. Click a project to view details.
+          </p>
+        </div>
+      </ScrollIn>
 
-      <div className="projects-stack-header">
-        <h2>Selected Projects</h2>
-        <p className="projects-stack-subtitle">
-          Explore my portfolio of data science, machine learning, and full-stack development projects. Hover to preview, click to view details.
-        </p>
-      </div>
+      {onPhone && !unsupported ? (
+        <ProjectShowcase projects={FEATURED} onOpen={setOpenProject} onUnsupported={showCards} />
+      ) : (
+        <div className="projects-stack-list">
+          {FEATURED.map((project, index) => (
+            <StickyProject
+              key={project.id}
+              project={project}
+              index={index}
+              total={FEATURED.length}
+              isReversed={index % 2 === 1}
+              onOpen={setOpenProject}
+            />
+          ))}
+        </div>
+      )}
 
-      <div className="projects-stack-list">
-        {PROJECTS.filter(p => p.id !== '03').map((project, index, arr) => (
-          <StickyProject
-            key={project.id}
-            project={project}
-            index={index}
-            total={arr.length}
-            isReversed={index % 2 === 1}
-          />
-        ))}
-      </div>
+      {openProject && <ProjectModal project={openProject} theme={theme} onClose={closeProject} />}
 
       <style jsx>{`
         .projects-stack-section {
@@ -50,43 +77,14 @@ export default function ProjectsSection({ theme = 'dark' }) {
           transition: background-color 700ms ease, color 700ms ease;
         }
 
-        .projects-entry-shadow {
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: clamp(120px, 15vw, 240px);
-          pointer-events: none;
-          z-index: 0;
-          background: linear-gradient(
-            to bottom,
-            rgba(0, 0, 0, 0.95) 0%,
-            rgba(0, 0, 0, 0.6) 32%,
-            rgba(0, 0, 0, 0) 100%
-          );
-        }
-
-        :global(html) {
-          scroll-behavior: smooth;
-        }
-
         .projects-stack-section.is-light {
-          --page-bg: #f3f4f6;
-          --surface-bg: #f3f4f6;
-          --brand: #8ec438;
-          --brand-strong: #2f4619;
-          --text-main: #243612;
-          --text-muted: rgba(36, 54, 18, 0.64);
-          --text-soft: rgba(36, 54, 18, 0.42);
-        }
-
-        .projects-stack-section.is-light .projects-entry-shadow {
-          background: linear-gradient(
-            to bottom,
-            rgba(229, 231, 235, 0.94) 0%,
-            rgba(229, 231, 235, 0.74) 32%,
-            rgba(229, 231, 235, 0) 100%
-          );
+          --page-bg: #eff6e1;
+          --surface-bg: #eff6e1;
+          --brand: #86c12c;
+          --brand-strong: #213d0a;
+          --text-main: #14260a;
+          --text-muted: rgba(20, 38, 10, 0.7);
+          --text-soft: rgba(20, 38, 10, 0.5);
         }
 
         .projects-stack-header {
@@ -94,41 +92,36 @@ export default function ProjectsSection({ theme = 'dark' }) {
           z-index: 1;
           max-width: 1480px;
           margin: 0 auto;
-          padding: clamp(72px, 9vw, 128px) clamp(24px, 6vw, 72px) clamp(54px, 7vw, 96px);
+          padding: clamp(48px, 6vw, 80px) clamp(24px, 6vw, 72px) clamp(24px, 3vw, 40px);
+        }
+
+        /* Trailing space lets the last card hold before the whole stack scrolls away */
+        .projects-stack-list::after {
+          content: '';
+          display: block;
+          height: 4vh;
         }
 
         .projects-stack-header h2 {
-          margin: 0;
           color: #ffffff;
-          font-size: clamp(36px, 6vw, 68px);
-          font-weight: 900;
-          letter-spacing: -0.03em;
-          line-height: 1.05;
         }
 
+        /* Same title and description colours as the other sections */
         .projects-stack-subtitle {
-          margin: 16px 0 0;
-          color: var(--text-muted);
-          font-size: clamp(16px, 1.45vw, 18px);
-          font-weight: 500;
-          line-height: 1.625;
-          max-width: 768px;
+          color: rgba(255, 255, 255, 0.7);
         }
 
         .projects-stack-section.is-light .projects-stack-header h2 {
-          color: #000000;
+          color: #14260a;
+        }
+
+        .projects-stack-section.is-light .projects-stack-subtitle {
+          color: #37492b;
         }
 
         @media (max-width: 900px) {
           .projects-stack-header {
             padding: 40px 20px 20px;
-          }
-          .projects-stack-header h2 {
-            font-size: 32px;
-          }
-          .projects-stack-subtitle {
-            font-size: 14px;
-            margin-top: 8px;
           }
           .projects-stack-list {
             display: flex;
@@ -137,9 +130,10 @@ export default function ProjectsSection({ theme = 'dark' }) {
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
             gap: 18px;
-            padding: 10px 20px 48px;
+            padding: 6px 20px 24px;
           }
-          .projects-stack-list::-webkit-scrollbar {
+          .projects-stack-list::-webkit-scrollbar,
+          .projects-stack-list::after {
             display: none;
           }
         }
@@ -148,26 +142,32 @@ export default function ProjectsSection({ theme = 'dark' }) {
   )
 }
 
-function StickyProject({ project, index, total, isReversed }) {
-  const hasShadow = index > 0
-
+function StickyProject({ project, index, total, isReversed, onOpen }) {
   return (
     <article
-      className={`project-sticky-card ${hasShadow ? 'has-shadow' : ''}`}
+      className="project-sticky-card"
       style={{
         zIndex: 20 + index
       }}
     >
       <div className={`project-layout ${isReversed ? 'is-reversed' : ''}`}>
-        <ProjectImage project={project} priority={index < 2} />
-        <ProjectInfo project={project} index={index} total={total} />
+        <div className="project-media">
+          <ProjectImage project={project} priority={index < 2} onOpen={onOpen} />
+        </div>
+        <ProjectInfo project={project} index={index} total={total} onOpen={onOpen} />
       </div>
 
       <style jsx>{`
+        /*
+          Every card has the same height, sticky offset and margin, so each one
+          fully covers the previous card and the stack releases together.
+        */
         .project-sticky-card {
+          --card-height: clamp(560px, 76vh, 680px);
           position: sticky;
-          top: 0;
-          height: 100vh;
+          top: max(0px, calc((100vh - var(--card-height)) / 2));
+          height: var(--card-height);
+          margin-bottom: 16vh;
           background: var(--surface-bg);
           display: flex;
           align-items: center;
@@ -178,8 +178,8 @@ function StickyProject({ project, index, total, isReversed }) {
           contain: paint;
         }
 
-        .project-sticky-card.has-shadow {
-          box-shadow: var(--shadow-effect);
+        .project-media {
+          min-width: 0;
         }
 
         .project-layout {
@@ -189,7 +189,7 @@ function StickyProject({ project, index, total, isReversed }) {
           grid-template-columns: minmax(0, 1.18fr) minmax(360px, 0.82fr);
           align-items: center;
           gap: clamp(48px, 6vw, 96px);
-          padding: clamp(54px, 7vw, 92px) clamp(24px, 6vw, 72px);
+          padding: 24px clamp(24px, 6vw, 72px);
           transform: translate3d(0, 0, 0);
         }
 
@@ -197,7 +197,7 @@ function StickyProject({ project, index, total, isReversed }) {
           grid-template-columns: minmax(360px, 0.82fr) minmax(0, 1.18fr);
         }
 
-        .project-layout.is-reversed :global(.project-image-shell) {
+        .project-layout.is-reversed .project-media {
           order: 2;
         }
 
@@ -205,10 +205,23 @@ function StickyProject({ project, index, total, isReversed }) {
           order: 1;
         }
 
+        /* Too short to fit a whole card: scroll normally instead of clipping */
+        @media (min-width: 901px) and (max-height: 579px) {
+          .project-sticky-card {
+            position: relative;
+            top: auto;
+            height: auto;
+            margin-bottom: 48px;
+          }
+        }
+
         @media (max-width: 900px) {
           .project-sticky-card {
             position: relative;
+            top: auto;
             height: auto;
+            margin-bottom: 0;
+            align-items: flex-start;
             min-height: auto;
             flex: 0 0 88vw;
             max-width: 400px;
@@ -220,14 +233,25 @@ function StickyProject({ project, index, total, isReversed }) {
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
           }
 
+          :global(.projects-stack-section.is-dark) .project-sticky-card {
+            background: var(--surface-bg);
+            box-shadow: none;
+          }
+
+          :global(.projects-stack-section.is-light) .project-sticky-card {
+            background: #ffffff;
+            border-color: rgba(30, 62, 8, 0.14);
+            box-shadow: 0 8px 24px rgba(30, 62, 8, 0.1);
+          }
+
           .project-layout,
           .project-layout.is-reversed {
             grid-template-columns: 1fr;
-            gap: 16px;
-            padding: 16px 16px 28px;
+            gap: 14px;
+            padding: 14px 14px 18px;
           }
 
-          .project-layout.is-reversed :global(.project-image-shell),
+          .project-layout.is-reversed .project-media,
           .project-layout.is-reversed :global(.project-info) {
             order: initial;
           }
@@ -237,9 +261,15 @@ function StickyProject({ project, index, total, isReversed }) {
   )
 }
 
-function ProjectImage({ project, priority }) {
+function ProjectImage({ project, priority, onOpen }) {
   return (
-    <Link href={`/project/${project.slug}`} style={{ display: 'block', width: '100%' }}>
+    <button
+      type="button"
+      onClick={() => onOpen(project)}
+      aria-label={`View ${project.title} details`}
+      aria-haspopup="dialog"
+      style={{ display: 'block', width: '100%', padding: 0, border: 0, background: 'none', cursor: 'pointer' }}
+    >
       <div className="project-image-shell">
         <Image
           src={project.previewImage || project.image}
@@ -249,56 +279,42 @@ function ProjectImage({ project, priority }) {
           sizes="(max-width: 900px) 100vw, 58vw"
           className="project-image"
         />
-        <div className="project-image-number">/ Project {project.id}</div>
 
       <style jsx>{`
         .project-image-shell {
           position: relative;
           width: 100%;
-          aspect-ratio: 1.55 / 1;
-          min-height: 420px;
+          aspect-ratio: 1.555 / 1;
           overflow: hidden;
           background: var(--page-bg);
         }
 
         .project-image-shell :global(.project-image) {
           object-fit: cover;
-          object-position: center;
+          object-position: center top;
+          transform-origin: center top;
           transform: scale(1.01);
-          transition: transform 700ms ease, filter 700ms ease;
+          transition: transform 700ms ease;
         }
 
         .project-image-shell:hover :global(.project-image) {
           transform: scale(1.045);
-          filter: saturate(1.08);
-        }
-
-        .project-image-number {
-          position: absolute;
-          left: 28px;
-          top: 24px;
-          color: rgba(255, 255, 255, 0.48);
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: 0.16em;
-          text-transform: uppercase;
         }
 
         @media (max-width: 900px) {
           .project-image-shell {
-            min-height: auto;
-            aspect-ratio: 1.6 / 1;
+            aspect-ratio: 1.555 / 1;
             border-radius: 16px;
             overflow: hidden;
           }
         }
       `}</style>
     </div>
-  </Link>
+  </button>
   )
 }
 
-function ProjectInfo({ project, index, total }) {
+function ProjectInfo({ project, index, total, onOpen }) {
   const hasGitHub = project.github && project.github !== '#'
 
   return (
@@ -314,9 +330,9 @@ function ProjectInfo({ project, index, total }) {
       </div>
 
       <h3>
-        <Link href={`/project/${project.slug}`} className="project-title-link">
+        <button type="button" className="project-title-link" onClick={() => onOpen(project)} aria-haspopup="dialog">
           {project.title}
-        </Link>
+        </button>
       </h3>
       <p className="project-subtitle">{project.subtitle}</p>
       <p className="project-description">{project.description}</p>
@@ -328,9 +344,9 @@ function ProjectInfo({ project, index, total }) {
       </div>
 
       <div className="project-actions">
-        <Link href={`/project/${project.slug}`} className="project-btn-details">
-          Details
-        </Link>
+        <button type="button" className="project-btn-details" onClick={() => onOpen(project)} aria-haspopup="dialog">
+          View details
+        </button>
         {project.live && (
           <a href={project.live} target="_blank" rel="noopener noreferrer">
             Demo
@@ -353,13 +369,15 @@ function ProjectInfo({ project, index, total }) {
             }}
           />
         ))}
+        <small>
+          {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+        </small>
       </div>
 
       <style jsx>{`
         .project-info {
           position: relative;
           color: var(--text-main);
-          min-height: 420px;
           display: flex;
           flex-direction: column;
           justify-content: center;
@@ -368,7 +386,7 @@ function ProjectInfo({ project, index, total }) {
         .project-rule {
           width: min(100%, 520px);
           height: 1.5px;
-          margin-bottom: 42px;
+          margin-bottom: clamp(20px, 3.5vh, 36px);
           background: var(--brand);
           box-shadow: 0 0 18px color-mix(in srgb, var(--brand) 24%, transparent);
         }
@@ -380,52 +398,63 @@ function ProjectInfo({ project, index, total }) {
           margin-bottom: 20px;
         }
 
+        :global(.projects-stack-section.is-light) .project-tags span {
+          border-color: transparent;
+          background: #d6f591;
+        }
+
         .project-tags span {
           border: 1px solid color-mix(in srgb, var(--brand) 38%, transparent);
           border-radius: 999px;
           padding: 5px 12px;
           font-size: 10px;
-          font-weight: 900;
+          font-weight: 600;
           letter-spacing: 0.12em;
           text-transform: uppercase;
-          color: var(--brand);
+          color: var(--brand-strong);
           background: color-mix(in srgb, var(--brand) 7%, transparent);
         }
 
         h3 {
-          margin: 0 0 18px;
+          margin: 0 0 14px;
           color: var(--text-main);
-          font-size: clamp(42px, 5vw, 76px);
-          font-weight: 900;
-          line-height: 0.96;
+          font-size: clamp(36px, 4.2vw, 62px);
+          font-weight: 600;
+          line-height: 1;
           letter-spacing: 0;
         }
 
-        h3 :global(a) {
+        .project-title-link {
+          padding: 0;
+          border: 0;
+          background: none;
           color: inherit;
-          text-decoration: none;
+          font: inherit;
+          letter-spacing: inherit;
+          text-align: left;
+          cursor: pointer;
           transition: color 200ms ease;
         }
 
-        h3 :global(a):hover {
+        .project-title-link:hover {
           color: var(--brand);
         }
 
         .project-subtitle {
-          margin: 0 0 24px;
+          margin: 0 0 16px;
           color: var(--text-muted);
-          font-size: clamp(15px, 1.45vw, 22px);
-          font-weight: 700;
+          font-size: clamp(15px, 1.3vw, 19px);
+          font-weight: 600;
           line-height: 1.35;
         }
 
         .project-description {
-          margin: 0 0 28px;
+          margin: 0 0 22px;
           max-width: 560px;
           color: var(--text-muted);
           font-size: 15px;
           line-height: 1.7;
-          font-weight: 500;
+          font-weight: 400;
         }
 
         .project-stack {
@@ -433,7 +462,7 @@ function ProjectInfo({ project, index, total }) {
           flex-wrap: wrap;
           gap: 8px;
           max-width: 580px;
-          margin-bottom: 34px;
+          margin-bottom: 26px;
         }
 
         .project-stack span {
@@ -442,46 +471,61 @@ function ProjectInfo({ project, index, total }) {
           color: var(--text-soft);
           padding: 6px 10px;
           font-size: 10px;
-          font-weight: 900;
+          font-weight: 600;
           letter-spacing: 0.08em;
           text-transform: uppercase;
         }
 
         .project-actions {
           display: flex;
-          gap: 14px;
+          flex-wrap: wrap;
+          gap: 12px;
           align-items: center;
         }
 
-        .project-actions a {
+        .project-actions a,
+        .project-actions button {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          min-width: 82px;
-          height: 48px;
+          min-width: 92px;
+          height: 44px;
+          padding: 0 18px;
           border: 1px solid var(--brand);
-          color: var(--brand);
+          color: var(--brand-strong);
           text-decoration: none;
           text-transform: uppercase;
-          font-size: 20px;
-          font-weight: 900;
-          letter-spacing: 0;
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.1em;
           transition: background 220ms ease, color 220ms ease, transform 220ms ease;
         }
 
-        .project-actions a:hover {
+        .project-actions .project-btn-details {
+          background: var(--brand);
+          color: #000;
+        }
+
+        .project-actions a:hover,
+        .project-actions button:hover {
           background: var(--brand);
           color: #000;
           transform: translateY(-2px);
         }
 
         .project-progress {
-          position: absolute;
-          right: 0;
-          bottom: 0;
           display: flex;
           gap: 7px;
           align-items: center;
+          margin-top: 28px;
+        }
+
+        .project-progress small {
+          margin-left: 8px;
+          color: var(--text-muted);
+          font-size: 11px;
+          font-weight: 400;
+          letter-spacing: 0.16em;
         }
 
         .project-progress span {
@@ -491,55 +535,83 @@ function ProjectInfo({ project, index, total }) {
         }
 
         @media (max-width: 900px) {
-          .project-info {
-            min-height: auto;
-          }
-
           .project-rule {
-            margin-bottom: 16px;
+            display: none;
           }
 
           .project-tags {
-            margin-bottom: 12px;
+            gap: 6px;
+            margin-bottom: 8px;
           }
 
           h3 {
-            font-size: 28px;
-            margin-bottom: 10px;
+            font-size: 25px;
+            margin-bottom: 4px;
           }
 
           .project-subtitle {
-            font-size: 15px;
-            margin-bottom: 14px;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 1;
+            overflow: hidden;
+            font-size: 14px;
+            margin-bottom: 8px;
           }
 
           .project-description {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+            overflow: hidden;
             font-size: 13.5px;
-            margin-bottom: 20px;
-            line-height: 1.6;
+            margin-bottom: 12px;
+            line-height: 1.55;
           }
 
           .project-stack {
-            margin-bottom: 24px;
+            margin-bottom: 14px;
             gap: 6px;
           }
 
           .project-stack span {
-            padding: 4px 8px;
-            font-size: 9px;
+            padding: 3px 8px;
+            font-size: 11px;
+            letter-spacing: 0.04em;
           }
 
-          .project-actions a {
-            height: 38px;
-            min-width: 68px;
-            font-size: 14px;
+          .project-stack span:nth-child(n + 5) {
+            display: none;
+          }
+
+          .project-actions {
+            gap: 8px;
+          }
+
+          .project-actions a,
+          .project-actions button {
+            flex: 1;
+            height: 44px;
+            min-width: 0;
+            padding: 0 10px;
+            font-size: 11px;
+          }
+
+          .project-actions .project-btn-details {
+            flex: 1.5;
           }
 
           .project-progress {
-            position: relative;
-            right: auto;
-            bottom: auto;
-            margin-top: 24px;
+            margin-top: 14px;
+          }
+        }
+
+        @media (max-width: 360px) {
+          .project-actions a,
+          .project-actions button {
+            padding: 0 6px;
+            font-size: 10.5px;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
           }
         }
       `}</style>

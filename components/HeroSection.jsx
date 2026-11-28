@@ -1,17 +1,9 @@
-import { useState, useEffect, useRef } from 'react'
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import Image from 'next/image'
-import DownloadCVButton from './DownloadCVButton'
-import CinematicThemeSwitcher from './CinematicThemeSwitcher'
 import Aurora from './Aurora'
-import Typewriter from './Typewriter'
-
-const NAV_ITEMS = [
-  { label: 'About',     href: '#about' },
-  { label: 'Expertise', href: '#expertise' },
-  { label: 'Projects',  href: '#projects' },
-  { label: 'Contact',   href: '#contact' },
-]
+import HaloPortrait from './HaloPortrait'
+import { ArrowDownRight, Download, Github, Linkedin } from 'lucide-react'
 
 const ROLES = [
   'AI Engineer',
@@ -19,13 +11,7 @@ const ROLES = [
   'Full Stack Engineer',
 ]
 
-export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0 }) {
-  const [activeNav, setActiveNav]   = useState(null)
-  const [hoveredNav, setHoveredNav] = useState(null)
-  const [lineStyle, setLineStyle]   = useState({ left: 0, width: 0, opacity: 0 })
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const navRefs   = useRef({})
-  const navBarRef = useRef(null)
+export default function HeroSection({ theme = 'dark', onThemeChange }) {
   const canvasRef = useRef(null)
   const animRef   = useRef(null)
 
@@ -42,7 +28,8 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
     resize()
     window.addEventListener('resize', resize)
 
-    const N = 65
+    const small = window.innerWidth < 768
+    const N = small ? 32 : 65
     const pts = Array.from({ length: N }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
@@ -50,7 +37,7 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
       vy: (Math.random() - 0.5) * 0.35,
       r: Math.random() * 1.4 + 0.4,
     }))
-    const MAX = 145
+    const MAX = small ? 110 : 145
 
     const tick = () => {
       const w = canvas.width, h = canvas.height
@@ -82,34 +69,22 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
       }
       animRef.current = requestAnimationFrame(tick)
     }
-    tick()
+
+    // Only draw while the hero is on screen
+    const observer = new IntersectionObserver((entries) => {
+      cancelAnimationFrame(animRef.current)
+      if (entries[entries.length - 1].isIntersecting) {
+        animRef.current = requestAnimationFrame(tick)
+      }
+    })
+    observer.observe(canvas)
+
     return () => {
+      observer.disconnect()
       cancelAnimationFrame(animRef.current)
       window.removeEventListener('resize', resize)
     }
   }, [])
-
-  // ── Sliding indicator line position ───────────────────────
-  const updateLine = (label) => {
-    const el = navRefs.current[label]
-    const bar = navBarRef.current
-    if (!el || !bar) return
-    const eRect = el.getBoundingClientRect()
-    const bRect = bar.getBoundingClientRect()
-    setLineStyle({
-      left:    eRect.left - bRect.left,
-      width:   eRect.width,
-      opacity: 1,
-    })
-  }
-
-  const handleNavClick = (item) => {
-    setActiveNav(item.href)
-    updateLine(item.label)
-    const el = document.querySelector(item.href)
-    if (el) el.scrollIntoView({ behavior: 'smooth' })
-    setMobileOpen(false)
-  }
 
   const isGreen = theme === 'dark'
 
@@ -119,29 +94,35 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
   const accent    = '#C8FF5C'
   const fadeColor = isGreen ? '#060e06' : '#f2f7e8'
 
-  // GPU-accelerated scroll hooks that bypass React rendering cycles for smooth 120fps animations
+  // Parallax and fade-out follow the scroll position directly; Lenis already smooths it
   const { scrollY: pageScrollY } = useScroll()
-  const smoothScrollY = useSpring(pageScrollY, {
-    stiffness: 90,
-    damping: 24,
-    restDelta: 0.001
-  })
 
-  // Fluid momentum transformations (parallax + opacity + scale transitions on scroll)
-  const photoOpacity   = useTransform(smoothScrollY, [0, 700], [isGreen ? 0.55 : 0.45, 0])
-  const photoScale     = useTransform(smoothScrollY, [0, 1500], [1.02, 0.94])
-  const photoX         = useTransform(smoothScrollY, [0, 700], [0, 60])
-  const auroraOpacity  = useTransform(smoothScrollY, [0, 600], [isGreen ? 0.38 : 0.46, 0])
+  const photoOpacity   = useTransform(pageScrollY, [0, 700], [isGreen ? 0.55 : 0.45, 0])
+  const photoScale     = useTransform(pageScrollY, [0, 1500], [1.02, 0.94])
+  const photoX         = useTransform(pageScrollY, [0, 700], [0, 60])
+  const auroraOpacity  = useTransform(pageScrollY, [0, 600], [isGreen ? 0.38 : 0.46, 0])
 
-  const navOpacity     = useTransform(smoothScrollY, [0, 160], [1, 0])
-  const navY           = useTransform(smoothScrollY, [0, 160], [0, -30])
+  const rolesOpacity   = useTransform(pageScrollY, [0, 240], [1, 0])
+  const rolesX         = useTransform(pageScrollY, [0, 240], [0, 40])
 
-  const rolesOpacity   = useTransform(smoothScrollY, [0, 240], [1, 0])
-  const rolesX         = useTransform(smoothScrollY, [0, 240], [0, 40])
+  const contentOpacity = useTransform(pageScrollY, [0, 420], [1, 0])
+  const contentY       = useTransform(pageScrollY, [0, 420], [0, 75])
+  const contentScale   = useTransform(pageScrollY, [0, 420], [1, 0.96])
 
-  const contentOpacity = useTransform(smoothScrollY, [0, 420], [1, 0])
-  const contentY       = useTransform(smoothScrollY, [0, 420], [0, 75])
-  const contentScale   = useTransform(smoothScrollY, [0, 420], [1, 0.96])
+  const jumpTo = (id) => (event) => {
+    const target = document.getElementById(id)
+    if (!target) return
+    event.preventDefault()
+    if (window.lenis) window.lenis.scrollTo(target, { immediate: true, force: true })
+    else target.scrollIntoView()
+  }
+
+  // Same steps as the theme switch used on wider screens
+  const chooseTheme = (next) => {
+    localStorage.setItem('theme', next)
+    window.dispatchEvent(new CustomEvent('theme-change', { detail: next }))
+    onThemeChange?.(next)
+  }
 
   // Custom staggered spring reveal animations for big screen entry
   const titleContainer = {
@@ -162,8 +143,10 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
 
   return (
     <section
-      className="relative min-h-screen overflow-hidden flex flex-col"
+      className="hero relative overflow-hidden flex flex-col"
       style={{
+        // The top section keeps its original text style (see globals.css)
+        fontFamily: 'var(--font-system)',
         background: isGreen
           ? 'linear-gradient(135deg,#040d00 0%,#091500 40%,#060e00 70%,#020800 100%)'
           : 'linear-gradient(135deg,#f2f7e8 0%,#e9f2d8 40%,#dcebc4 100%)',
@@ -172,7 +155,7 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
       {/* Particle canvas */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 w-full h-full pointer-events-none"
+        className="hidden md:block absolute inset-0 w-full h-full pointer-events-none"
         style={{ opacity: isGreen ? 1 : 0.35 }}
       />
 
@@ -183,7 +166,6 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
         background: isGreen
           ? 'radial-gradient(circle,rgba(200,255,92,0.09) 0%,rgba(100,200,20,0.04) 50%,transparent 70%)'
           : 'radial-gradient(circle,rgba(142,196,56,0.10) 0%,transparent 70%)',
-        filter:'blur(70px)',
       }}/>
 
       {/* Glow — top-right */}
@@ -193,7 +175,6 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
         background: isGreen
           ? 'radial-gradient(circle,rgba(200,255,92,0.05) 0%,transparent 70%)'
           : 'radial-gradient(circle,rgba(142,196,56,0.07) 0%,transparent 70%)',
-        filter:'blur(90px)',
       }}/>
       {/* Portrixe-style full-bleed background photo integration */}
       <motion.div 
@@ -211,6 +192,7 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
             alt="Mohammed Shaaz Background" 
             fill
             priority
+            sizes="(min-width: 768px) 55vw, 1px"
             className="object-cover object-[60%_top]"
           />
         </motion.div>
@@ -244,7 +226,7 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
       {/* Dynamic WebGL Aurora Wave overlay (Dark Mode Only) */}
       {isGreen && (
         <motion.div 
-          className="absolute inset-0 pointer-events-none select-none overflow-hidden"
+          className="hidden md:block absolute inset-0 pointer-events-none select-none overflow-hidden"
           style={{ zIndex: 3, opacity: auroraOpacity }}
         >
           <Aurora 
@@ -256,193 +238,15 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
         </motion.div>
       )}
 
-      {/* ═══════════════════════ NAVBAR ═══════════════════════ */}
-      <motion.div style={{ opacity: navOpacity, y: navY }} className="relative z-30">
-        <motion.nav
-          ref={navBarRef}
-          initial={{ opacity: 0, y: -30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-          className="flex items-center justify-between px-8 md:px-14 pt-8 pb-0"
-          style={{ position: 'relative' }}
-        >
-        {/* ── Brand (left) ── */}
-        <div className="flex items-center gap-3 flex-shrink-0">
-          <div
-            className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0"
-            style={{ border: `2px solid ${isGreen ? 'rgba(200,255,92,0.55)' : 'rgba(36,54,18,0.3)'}` }}
-          >
-            <img src="/photo.jpg" alt="Mohammed Shaaz" className="w-full h-full object-cover" />
-          </div>
-          <span
-            className="font-black text-[17px] tracking-tight hidden sm:block select-none"
-            style={{ color: textMain, fontFamily: 'var(--font-heading,inherit)' }}
-          >
-            Mohammed Shaaz<span style={{ color: accent }}>®</span>
-          </span>
-        </div>
-
-        {/* ── Desktop centre links + sliding line ── */}
-        <div className="hidden md:flex flex-col items-center" style={{ position: 'relative' }}>
-          <ul className="flex items-center gap-10">
-            {NAV_ITEMS.map((item) => {
-              const isActive  = activeNav  === item.href
-              const isHovered = hoveredNav === item.label
-              return (
-                <li key={item.label}>
-                  <button
-                    ref={(el) => { navRefs.current[item.label] = el }}
-                    onClick={() => handleNavClick(item)}
-                    onMouseEnter={() => setHoveredNav(item.label)}
-                    onMouseLeave={() => setHoveredNav(null)}
-                    className="relative text-[15px] font-medium tracking-wide"
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      padding: '4px 0 8px',
-                      color: isHovered ? textMain : (isActive ? accent : textLink),
-                      transition: 'color 0.25s ease',
-                    }}
-                  >
-                    <span className="relative z-10">{item.label}</span>
-                    
-                    {/* Hover Underline Effect */}
-                    <span
-                      style={{
-                        position: 'absolute',
-                        bottom: '2px',
-                        left: 0,
-                        right: 0,
-                        height: '2px',
-                        background: textMain,
-                        transform: isHovered ? 'scaleX(1)' : 'scaleX(0)',
-                        opacity: isHovered ? 1 : 0,
-                        transformOrigin: 'center',
-                        transition: 'transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease',
-                        borderRadius: '1px',
-                      }}
-                    />
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-
-          {/* ── Sliding Indicator Line ── */}
-          <div
-            aria-hidden
-            style={{
-              position: 'absolute',
-              bottom: 0,
-              left: lineStyle.left,
-              width: lineStyle.width,
-              height: 2,
-              background: `linear-gradient(90deg, ${accent}, #a8e63c)`,
-              borderRadius: 2,
-              opacity: lineStyle.opacity,
-              transition: 'left 0.35s cubic-bezier(0.4,0,0.2,1), width 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.25s ease',
-              boxShadow: `0 0 10px ${accent}99, 0 0 20px ${accent}44`,
-            }}
-          />
-        </div>
-
-        {/* ── Download CV + Theme Switcher (right) ── */}
-        <div className="hidden md:flex items-center gap-4 flex-shrink-0">
-          <DownloadCVButton theme={theme} />
-          <CinematicThemeSwitcher theme={theme} onThemeChange={onThemeChange} />
-        </div>
-
-        {/* ── Mobile hamburger ── */}
-        <button
-          className="md:hidden flex flex-col gap-[5px] p-1"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle menu"
-          style={{ background: 'none', border: 'none', cursor: 'pointer' }}
-        >
-          {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              className="block h-[2px] rounded-full transition-all duration-300"
-              style={{
-                width: i === 1 ? '18px' : '24px',
-                background: isGreen ? accent : '#0a0a0a',
-                opacity: i === 1 ? 0.6 : 1,
-                transformOrigin: 'center',
-                transform: mobileOpen
-                  ? i === 0 ? 'translateY(7px) rotate(45deg)'
-                  : i === 1 ? 'scaleX(0)'
-                  : 'translateY(-7px) rotate(-45deg)'
-                  : 'none',
-              }}
-            />
-          ))}
-        </button>
-      </motion.nav>
-    </motion.div>
-
-      {/* ── Mobile dropdown menu ── */}
-      <div
-        className="md:hidden relative z-20 overflow-hidden transition-all duration-300"
-        style={{
-          maxHeight: mobileOpen ? '460px' : '0',
-          opacity: mobileOpen ? 1 : 0,
-        }}
-      >
-        <div
-          className="mx-6 mt-3 rounded-2xl p-4"
-          style={{
-            background: isGreen ? 'rgba(5,15,0,0.90)' : 'rgba(240,248,224,0.95)',
-            border: `1px solid ${isGreen ? 'rgba(200,255,92,0.2)' : 'rgba(36,54,18,0.15)'}`,
-            backdropFilter: 'blur(20px)',
-          }}
-        >
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeNav === item.href
-            return (
-              <button
-                key={item.label}
-                onClick={() => handleNavClick(item)}
-                className="block w-full text-left px-4 py-3 rounded-xl text-[15px] font-medium transition-all duration-200"
-                style={{
-                  background: isActive 
-                    ? (isGreen ? 'rgba(200,255,92,0.10)' : 'rgba(142,196,56,0.12)') 
-                    : 'none',
-                  color: isActive 
-                    ? (isGreen ? accent : '#243612') 
-                    : textLink,
-                  border: 'none',
-                  cursor: 'pointer',
-                }}
-              >
-                <span className="flex items-center gap-3">
-                  <span
-                    style={{
-                      width: 6, height: 6,
-                      borderRadius: '50%',
-                      background: isActive ? (isGreen ? accent : '#8ec438') : 'transparent',
-                      border: `1px solid ${isActive 
-                        ? (isGreen ? accent : '#8ec438') 
-                        : (isGreen ? 'rgba(200,255,92,0.3)' : 'rgba(36,54,18,0.25)')}`,
-                      display: 'inline-block',
-                      flexShrink: 0,
-                      transition: 'background 0.2s',
-                    }}
-                  />
-                  {item.label}
-                </span>
-              </button>
-            )
-          })}
-          <div className="mt-3 pt-3 flex items-center justify-between px-2" style={{ borderTop: `1px solid ${isGreen ? 'rgba(200,255,92,0.12)' : 'rgba(36,54,18,0.1)'}` }}>
-            <DownloadCVButton theme={theme} />
-            <CinematicThemeSwitcher theme={theme} onThemeChange={onThemeChange} />
-          </div>
-        </div>
-      </div>
-
       {/* ═══════════════════════ HERO BODY ════════════════════ */}
-      <div className="relative z-10 flex-1 flex flex-col justify-between px-8 md:px-14 pt-10 pb-10">
+      <div className="relative z-10 flex-1 flex flex-col justify-between px-6 md:px-14 pt-[58px] md:pt-28 pb-4 md:pb-10">
+
+        {/* Phones: name in the corner opposite the menu button */}
+        <p className={`hero-brand md:hidden ${isGreen ? 'is-dark' : 'is-light'}`}>
+          Mohammed Shaaz
+          <i />
+          <i />
+        </p>
 
         {/* Roles — top right (Portrixe style) */}
         <motion.div style={{ opacity: rolesOpacity, x: rolesX }} className="hidden md:flex flex-col items-end gap-[10px] self-end">
@@ -477,12 +281,12 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
         </motion.div>
 
         {/* Bottom block: tagline + BIG NAME + scroll */}
-        <motion.div style={{ opacity: contentOpacity, y: contentY, scale: contentScale }} className="mt-auto z-10 relative">
+        <motion.div style={{ opacity: contentOpacity, y: contentY, scale: contentScale }} className="mt-auto z-10 relative flex-1 flex flex-col md:block md:flex-none">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.3, ease: [0.16, 1, 0.3, 1], delay: 0.35 }}
-            className="w-full"
+            className="w-full flex-1 flex flex-col md:block"
           >
             {/* Desktop block: tagline + BIG NAME */}
             <div className="hidden md:block w-full">
@@ -506,7 +310,7 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
                     color: textMain,
                     letterSpacing: '-0.03em',
                     lineHeight: 0.88,
-                    fontFamily: 'var(--font-heading,inherit)',
+                    fontFamily: 'var(--font-display)',
                   }}
                 >
                   <span className="inline-block overflow-hidden mr-[0.2em] py-1">
@@ -547,115 +351,52 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
               </div>
             </div>
 
-            {/* Mobile block: beautiful centered intro card */}
-            <div className="md:hidden w-full flex flex-col items-center justify-center pt-2 pb-6 relative">
-              {/* Spotlight Green Glow specifically behind the card on mobile */}
-              <div 
-                className="absolute pointer-events-none z-0" 
-                style={{
-                  width: '120%', 
-                  height: '120%',
-                  top: '-10%',
-                  left: '-10%',
-                  borderRadius: '50%',
-                  background: isGreen
-                    ? 'radial-gradient(circle, rgba(200,255,92,0.22) 0%, rgba(200,255,92,0.05) 50%, transparent 70%)'
-                    : 'radial-gradient(circle, rgba(142,196,56,0.22) 0%, rgba(142,196,56,0.05) 50%, transparent 70%)',
-                  filter: 'blur(60px)',
-                }}
-              />
+            {/* Mobile block: portrait, headline, actions and bottom bar */}
+            <div className={`hero-mobile md:hidden ${isGreen ? 'is-dark' : 'is-light'}`}>
+              <HaloPortrait theme={theme} />
 
-              {/* Content Container to keep z-index above glow */}
-              <div className="w-full max-w-[390px] relative z-10 flex flex-col items-start px-2">
-                
-                {/* Overlapping Chat Intro Bubble "Hi INTRO" */}
-                <div className="z-20 relative mb-[-24px] ml-6 self-start pl-2">
-                  <div 
-                    className={`w-[78px] h-[78px] rounded-full flex flex-col items-center justify-center shadow-lg relative ${
-                      isGreen 
-                        ? 'bg-[#C8FF5C] text-black shadow-[#C8FF5C]/20' 
-                        : 'bg-[#8ec438] text-white shadow-[#8ec438]/20'
-                    }`}
-                    style={{
-                      filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.15))'
-                    }}
-                  >
-                    <span className="text-[30px] font-black tracking-tight leading-none">Hi</span>
-                    
-                    {/* Chat bubble pointer/tail */}
-                    <div 
-                      className="absolute bottom-[-6px] left-[28px] w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent"
-                      style={{
-                        borderTop: `10px solid ${isGreen ? '#C8FF5C' : '#8ec438'}`
-                      }}
-                    />
-                  </div>
-                  
-                  {/* INTRO text under the circle */}
-                  <div 
-                    className={`text-[11px] font-black uppercase tracking-[0.25em] mt-3.5 pl-1.5 ${
-                      isGreen ? 'text-[#C8FF5C]' : 'text-[#6f9828]'
-                    }`}
-                  >
-                    INTRO
-                  </div>
-                </div>
+              <h1 className="hero-headline">Engineering that drives impact.</h1>
+              <p className="hero-sub">
+                I build AI, data and full stack apps, from data pipelines and ML backends to the interfaces on top.
+              </p>
 
-                {/* Glassmorphic Rounded Card */}
-                <div 
-                  className={`w-full rounded-[30px] border p-7 relative overflow-visible transition-colors duration-500 shadow-2xl ${
-                    isGreen
-                      ? 'bg-black/75 border-white/10 shadow-black/60'
-                      : 'bg-white/80 border-gray-300/60 shadow-gray-400/20'
-                  }`}
-                >
-                  {/* Accent line or glow inside the card */}
-                  <div 
-                    className="absolute top-0 left-0 right-0 h-[1.5px] rounded-t-[30px]"
-                    style={{
-                      background: `linear-gradient(90deg, transparent, ${isGreen ? 'rgba(200,255,92,0.45)' : 'rgba(142,196,56,0.45)'}, transparent)`
-                    }}
-                  />
-
-                  {/* Main Name */}
-                  <h1 
-                    className={`text-[34px] font-black tracking-tight leading-none mb-3.5 ${
-                      isGreen ? 'text-white' : 'text-gray-900'
-                    }`}
-                    style={{ 
-                      fontFamily: 'var(--font-heading, inherit)' 
-                    }}
-                  >
-                    Mohammed Shaaz
-                  </h1>
-
-                  {/* Typewriter Description */}
-                  <div className="flex items-center min-h-[48px]">
-                    <p 
-                      className={`text-sm sm:text-base font-semibold leading-relaxed ${
-                        isGreen ? 'text-white/85' : 'text-gray-700'
-                      }`}
-                    >
-                      <Typewriter 
-                        words={[
-                          "hi i build full stack web apps and can also work as a data analyst and worked as data engineer previously."
-                        ]}
-                        speed={75}
-                        delayBetweenWords={1800}
-                        className="inline"
-                      />
-                    </p>
-                  </div>
-                </div>
+              <div className="hero-actions">
+                <a href="#contact" onClick={jumpTo('contact')}>Let&apos;s talk</a>
+                <a href="#projects" onClick={jumpTo('projects')}>
+                  See the work <ArrowDownRight size={18} aria-hidden="true" />
+                </a>
               </div>
+
+              <nav className="hero-dock" aria-label="Quick links">
+                <a href="https://github.com/SHXZ7" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                  <Github size={18} />
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/mohammed-shaaz-098a1628b/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                >
+                  <Linkedin size={18} />
+                </a>
+                <div className="hero-theme" role="group" aria-label="Colour theme">
+                  {['dark', 'light'].map((option) => (
+                    <button key={option} type="button" aria-pressed={theme === option} onClick={() => chooseTheme(option)}>
+                      {option === 'dark' ? 'Dark' : 'Light'}
+                    </button>
+                  ))}
+                </div>
+                <a href="/cv/shaaz.pdf" download="Mohammed_Shaaz_CV.pdf" className="hero-cv" aria-label="Download CV">
+                  CV <Download size={16} aria-hidden="true" />
+                </a>
+              </nav>
             </div>
 
             {/* Bottom row */}
-            <div className="flex items-center justify-between mt-8">
+            <div className="hidden md:flex items-center justify-between mt-8">
               {/* Scroll hint */}
               <div className="flex items-center gap-2.5">
-                <div
-                >
+                <div className="hidden md:block">
                   <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
                   </svg>
                 </div>
@@ -702,17 +443,201 @@ export default function HeroSection({ theme = 'dark', onThemeChange, scrollY = 0
         style={{
           background: isGreen
             ? 'linear-gradient(to bottom,transparent,#040d00)'
-            : 'linear-gradient(to bottom,transparent,#f2f7e8)',
+            : 'linear-gradient(to bottom,transparent,#eff6e1)',
         }}
       />
 
-      {/* Bounce keyframe */}
-      <style>{`
+      {/* Front page styles. Set as HTML so quotes are not escaped on the server, which breaks loading */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        .hero {
+          min-height: 100vh;
+          min-height: 100svh;
+        }
+
+        .hero-mobile {
+          display: flex;
+          flex: 1;
+          flex-direction: column;
+          width: 100%;
+          max-width: 460px;
+          margin: 0 auto;
+        }
+
+        @media (min-width: 768px) {
+          .hero-mobile,
+          .hero-brand {
+            display: none;
+          }
+        }
+
+        .hero-mobile.is-dark,
+        .hero-brand.is-dark {
+          --name: #ffffff;
+          --muted: rgba(255, 255, 255, 0.64);
+          --edge: rgba(255, 255, 255, 0.16);
+          --dock: rgba(255, 255, 255, 0.05);
+          --accent: #c8ff5c;
+          --pressed: #c8ff5c;
+          --on-pressed: #0a1200;
+        }
+
+        .hero-mobile.is-light,
+        .hero-brand.is-light {
+          --name: #14260a;
+          --muted: #4a5d3a;
+          --edge: rgba(30, 62, 8, 0.2);
+          --dock: rgba(255, 255, 255, 0.6);
+          --accent: #4a7511;
+          --pressed: #14260a;
+          --on-pressed: #eff6e1;
+        }
+
+        /* Lines up with the menu button */
+        .hero-brand {
+          position: absolute;
+          top: 16px;
+          left: 24px;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          height: 32px;
+          margin: 0;
+          color: var(--name);
+          font-family: var(--font-body);
+          font-size: 15px;
+          font-weight: 600;
+        }
+
+        @media (min-width: 768px) {
+          .hero-brand {
+            display: none;
+          }
+        }
+
+        .hero-brand i {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: var(--accent);
+        }
+
+        .hero-brand i:first-of-type {
+          margin-left: 6px;
+        }
+
+        .hero-headline {
+          max-width: 11em;
+          margin: 10px 0 0;
+          color: var(--name);
+          font-family: var(--font-body);
+          font-size: clamp(31px, min(10.2vw, 6.4vh), 46px);
+          font-weight: 400;
+          line-height: 1.08;
+          letter-spacing: -0.03em;
+        }
+
+        .hero-sub {
+          margin: 12px 0 0;
+          color: var(--muted);
+          font-family: var(--font-body);
+          font-size: 14px;
+          line-height: 1.55;
+        }
+
+        .hero-actions {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-top: 16px;
+          font-family: var(--font-body);
+        }
+
+        /* Comfortable thumb targets */
+        .hero-actions a {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          min-height: 46px;
+          padding: 0 16px;
+          color: var(--name);
+          font-size: 15px;
+          font-weight: 500;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        .hero-actions a:first-child {
+          padding: 0 24px;
+          border-radius: 999px;
+          background: #c8ff5c;
+          color: #0a1200;
+          font-weight: 600;
+        }
+
+        .hero-actions a:active,
+        .hero-dock a:active {
+          transform: scale(0.96);
+        }
+
+        /* Floating bar: profiles, theme and CV */
+        .hero-dock {
+          display: flex;
+          align-items: center;
+          align-self: center;
+          justify-content: space-between;
+          gap: 2px;
+          width: 100%;
+          max-width: 340px;
+          margin-top: 16px;
+          padding: 5px;
+          border: 1px solid var(--edge);
+          border-radius: 999px;
+          background: var(--dock);
+          font-family: var(--font-body);
+        }
+
+        .hero-dock > a {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          min-width: 42px;
+          height: 42px;
+          color: var(--name);
+          font-size: 14px;
+          font-weight: 600;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        .hero-dock > .hero-cv {
+          padding: 0 12px;
+        }
+
+        .hero-theme {
+          display: flex;
+        }
+
+        .hero-theme button {
+          height: 42px;
+          padding: 0 14px;
+          border: 0;
+          border-radius: 999px;
+          background: none;
+          color: var(--muted);
+          font-size: 14px;
+          font-weight: 600;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        .hero-theme button[aria-pressed='true'] {
+          background: var(--pressed);
+          color: var(--on-pressed);
+        }
+
         @keyframes heroBounce {
           0%,100% { transform: translateY(0); }
           50%      { transform: translateY(4px); }
         }
-      `}</style>
+      ` }} />
     </section>
   )
 }

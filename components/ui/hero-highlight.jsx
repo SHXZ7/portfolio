@@ -114,7 +114,7 @@ export const Highlight = ({
         color: textColor,
       }}
       className={cn(
-        `relative inline pb-1.5 px-2 rounded-xl transition-colors duration-500 bg-gradient-to-r font-extrabold ${
+        `relative inline pb-1.5 px-2 rounded-xl transition-colors duration-500 bg-gradient-to-r font-semibold ${
           isDark 
             ? 'from-[#C8FF5C] to-[#a2e030] shadow-lg shadow-[#C8FF5C]/10' 
             : 'from-[#a2e030] to-[#8ec438] shadow-md shadow-[#a2e030]/10'

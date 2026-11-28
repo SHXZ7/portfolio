@@ -131,8 +131,8 @@ export default function AIChatbot({ theme = 'dark' }) {
                 <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#C8FF5C] ring-2 ring-black"></span>
               </div>
               <div>
-                <h4 className="text-sm font-black tracking-tight leading-tight">Shaaz AI Assistant</h4>
-                <p className={`text-[10px] font-semibold ${isDark ? 'text-white/45' : 'text-gray-500'}`}>Powered by Groq LLM</p>
+                <h4 className="text-sm font-semibold tracking-tight leading-tight">Shaaz AI Assistant</h4>
+                <p className={`text-[10px] font-normal ${isDark ? 'text-white/45' : 'text-gray-500'}`}>Powered by Groq LLM</p>
               </div>
             </div>
 
@@ -159,8 +159,8 @@ export default function AIChatbot({ theme = 'dark' }) {
                 <div className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl leading-relaxed ${
                   m.role === 'user'
                     ? isDark
-                      ? 'bg-[#C8FF5C] text-black font-semibold rounded-br-xs shadow-md'
-                      : 'bg-[#8ec438] text-white font-semibold rounded-br-xs shadow-sm'
+                      ? 'bg-[#C8FF5C] text-black font-normal rounded-br-xs shadow-md'
+                      : 'bg-[#8ec438] text-white font-normal rounded-br-xs shadow-sm'
                     : isDark
                       ? 'bg-white/10 border border-white/10 text-white/90 rounded-bl-xs'
                       : 'bg-gray-100 border border-gray-200 text-gray-800 rounded-bl-xs'
@@ -178,7 +178,7 @@ export default function AIChatbot({ theme = 'dark' }) {
                   <span className="w-1.5 h-1.5 rounded-full bg-current animate-bounce"></span>
                   <span className="w-1.5 h-1.5 rounded-full bg-current animate-bounce [animation-delay:0.2s]"></span>
                   <span className="w-1.5 h-1.5 rounded-full bg-current animate-bounce [animation-delay:0.4s]"></span>
-                  <span className="ml-1 text-[11px] font-medium">Thinking...</span>
+                  <span className="ml-1 text-[11px] font-normal">Thinking...</span>
                 </div>
               </div>
             )}
@@ -194,7 +194,7 @@ export default function AIChatbot({ theme = 'dark' }) {
                   key={idx}
                   onClick={() => handleSend(prompt)}
                   disabled={loading}
-                  className={`text-[10.5px] font-bold px-2.5 py-1 rounded-full border transition-all duration-200 text-left ${
+                  className={`text-[10.5px] font-semibold px-2.5 py-1 rounded-full border transition-all duration-200 text-left ${
                     isDark
                       ? 'bg-white/5 border-white/15 text-white/70 hover:bg-[#C8FF5C]/15 hover:border-[#C8FF5C]/40 hover:text-[#C8FF5C]'
                       : 'bg-gray-50 border-gray-200 text-gray-650 hover:bg-[#8ec438]/10 hover:border-[#8ec438] hover:text-[#5f8420]'

@@ -15,8 +15,8 @@ export default function SmoothScroll({ children }) {
 
     // Initialize Lenis smooth scroll
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      // Higher follows the wheel more closely, lower glides longer
+      lerp: 0.125,
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,

@@ -108,7 +108,7 @@ export function MorphingCardStack({ cards = [], theme = 'dark', onCardClick }) {
                       )}
                       
                       {/* Label */}
-                      <h3 className={`text-sm sm:text-base font-bold mb-0.5 sm:mb-1 transition-colors duration-300 ${
+                      <h3 className={`text-sm sm:text-base font-semibold mb-0.5 sm:mb-1 transition-colors duration-300 ${
                         theme === 'dark'
                           ? 'text-white/90 group-hover:text-[#C8FF5C]'
                           : 'text-gray-900 group-hover:text-[#8ec438]'
@@ -130,7 +130,7 @@ export function MorphingCardStack({ cards = [], theme = 'dark', onCardClick }) {
                     
                     {/* Right side - Value */}
                     <div className="flex-shrink-0 text-right">
-                      <div className={`text-3xl sm:text-5xl font-black group-hover:scale-105 transition-all duration-300 ${
+                      <div className={`text-3xl sm:text-5xl font-semibold group-hover:scale-105 transition-all duration-300 ${
                         theme === 'dark'
                           ? 'text-[#C8FF5C]'
                           : 'text-[#8ec438]'
