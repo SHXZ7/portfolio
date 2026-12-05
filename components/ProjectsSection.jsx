@@ -6,6 +6,7 @@ import { PROJECTS } from '@/lib/projectsData'
 import ScrollIn from '@/components/ScrollIn'
 import ProjectModal from '@/components/ProjectModal'
 import ProjectShowcase from '@/components/ProjectShowcase'
+import { track } from '@/lib/track'
 
 // Creative Lens ('03') is not featured on the front page
 const FEATURED = PROJECTS.filter(p => p.id !== '03')
@@ -14,6 +15,10 @@ export default function ProjectsSection({ theme = 'dark' }) {
   const isDark = theme === 'dark'
   const [openProject, setOpenProject] = useState(null)
   const closeProject = useCallback(() => setOpenProject(null), [])
+  const openDetails = useCallback((project) => {
+    setOpenProject(project)
+    track('open', project.slug)
+  }, [])
 
   const [onPhone, setOnPhone] = useState(false)
   const [unsupported, setUnsupported] = useState(false)
@@ -42,7 +47,7 @@ export default function ProjectsSection({ theme = 'dark' }) {
       </ScrollIn>
 
       {onPhone && !unsupported ? (
-        <ProjectShowcase projects={FEATURED} onOpen={setOpenProject} onUnsupported={showCards} />
+        <ProjectShowcase projects={FEATURED} onOpen={openDetails} onUnsupported={showCards} />
       ) : (
         <div className="projects-stack-list">
           {FEATURED.map((project, index) => (
@@ -52,7 +57,7 @@ export default function ProjectsSection({ theme = 'dark' }) {
               index={index}
               total={FEATURED.length}
               isReversed={index % 2 === 1}
-              onOpen={setOpenProject}
+              onOpen={openDetails}
             />
           ))}
         </div>

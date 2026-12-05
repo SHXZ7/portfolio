@@ -35,6 +35,7 @@ My personal portfolio: experience, projects, certificates and an AI assistant th
 - **Themes:** dark and light, remembered between visits
 - **Motion:** smooth scrolling, scroll-driven reveals and a cursor trail
 - **Extras:** full-screen menu, CV download and an IBM course syllabus viewer
+- **Private stats:** a password-protected page at `/stats` with visits, sources, project interest and insights
 
 ## Tech stack
 
@@ -46,7 +47,7 @@ My personal portfolio: experience, projects, certificates and an AI assistant th
 | Icons | Lucide, [Devicon](https://devicon.dev) logos |
 | Fonts | General Sans and Clash Display (Fontshare) |
 | AI | Groq API |
-| Analytics | Vercel Analytics and Speed Insights |
+| Analytics | Vercel Analytics and Speed Insights, plus a private stats page on Upstash Redis |
 
 ## Getting started
 
@@ -75,7 +76,29 @@ GROQ_API_KEY=your_key_here
 # GROQ_MODEL=optional_model_to_try_first
 ```
 
-The rest of the site works without it.
+The rest of the site works without it. The stats page has its own settings, described next.
+
+## Private stats page
+
+`/stats` shows how the site is used: visits and page views per day, where visits come from, phones against desktops, countries, how far down the home page people scroll, which projects they open, and clicks on demos, code, the CV, the chat and contact links. It also writes short insights, such as changes against the previous period and projects nobody opened.
+
+It is locked with a password. Only daily totals are stored: no names, IP addresses or visitor cookies. Browsers that send Do Not Track or Global Privacy Control are not counted, and neither are your own visits on a device where you have signed in to the stats page.
+
+To turn it on in Vercel:
+
+1. Open the project, go to **Storage**, and add **Upstash for Redis** from the Marketplace (the free plan is enough). Connect it to the project; this sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. Under **Settings → Environment Variables**, add `STATS_PASSWORD` with a long password. Mark it sensitive.
+3. Redeploy, then open `/stats` and sign in.
+
+| Variable | Needed for | Notes |
+|---|---|---|
+| `STATS_PASSWORD` | signing in to `/stats` | Without it the page stays locked. Changing it signs out every device. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | storing the counts | Set by the Upstash integration. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work. |
+| `STATS_TIME_ZONE` | where days start and end | Optional. Defaults to `Asia/Kolkata`. |
+
+Locally, `npm run dev` counts in memory when no Redis is set, so you can try the page; add `STATS_PASSWORD` to `.env.local` to sign in. Countries only appear on Vercel.
+
+To credit a link you share, add `?from=` to it, for example `https://shxz7.vercel.app/?from=resume`.
 
 ## Project layout
 
@@ -83,9 +106,14 @@ The rest of the site works without it.
 pages/
   index.js              home page, with experience, certificates and stats data
   project/[slug].js     one page per project
+  stats.js              private stats page
   api/chat.js           AI assistant endpoint
+  api/count.js          receives anonymous visit counts
+  api/stats.js          password check and stats data
 components/             page sections and effects
 lib/projectsData.js     project content
+lib/track.js            visit counting in the browser
+lib/stats/              stats storage, password and shared lists
 public/project/covers/  project cover images
 public/certificates/    certificate PDFs
 public/cv/              CV download

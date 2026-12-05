@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { watchSections } from '../lib/track'
+import { SECTIONS } from '../lib/stats/shared'
 import Head from 'next/head'
 import { motion } from 'framer-motion'
 import Aurora from '../components/Aurora'
@@ -92,6 +94,9 @@ export default function Home() {
       window.removeEventListener('storage', handleStorage)
     }
   }, [])
+
+  // Counts how far visits get down the page, for the private /stats page
+  useEffect(() => watchSections(SECTIONS.map((section) => section.id)), [])
 
   useEffect(() => {
     if (typeof document === 'undefined') return

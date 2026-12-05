@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { track } from '@/lib/track'
 import { Github, Linkedin, Mail, ArrowUp } from 'lucide-react'
 import KnotGraphic from './KnotGraphic'
 import ScrollIn from './ScrollIn'
@@ -77,6 +78,7 @@ export default function AskSection({ theme = 'dark' }) {
     setMessages(history)
     setInput('')
     setLoading(true)
+    track('chat')
 
     let answer
     try {
